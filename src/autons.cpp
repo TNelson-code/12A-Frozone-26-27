@@ -48,6 +48,153 @@ void default_constants() {
   chassis.pid_angle_behavior_set(ez::shortest);  // Changes the default behavior for turning, this defaults it to the shortest path there
 }
 
+void loader_2_odom(){
+  //Set starting angle + close claw
+  chassis.drive_angle_set(180_deg);
+  chassis.odom_xyt_set(72_in, 8_in, 180_deg);
+  ClawGrab();
+
+  //Turn Toggle to Blue
+  TurnToBlue();
+
+  //Move away from toggle
+  chassis.pid_odom_set({{72_in, 28_in}, rev, 127}, true);
+  CascadeMoveRelative(-100,127);
+  chassis.pid_wait();
+
+  //Turn towards goal and score preload
+  chassis.pid_odom_set({{90_in, 24_in, 90_deg}, fwd, 110}, true);
+  chassis.pid_wait_quick();
+  CascadeMoveRelative(90,127);
+  chassis.pid_drive_set(-1_in, 100);
+  // chassis.pid_wait();
+  pros::delay(100);
+  ClawRelease();
+  pros::delay(100);
+  chassis.odom_xyt_set(90_in, 24_in, 90_deg);
+
+  //Move away to 1st wall cup and clamp it
+  chassis.pid_odom_set({{72_in, 20_in}, rev, 110}, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_odom_set({{82.75_in, 18_in}, fwd, 110}, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_swing_set(ez::LEFT_SWING, 168_deg, 105, 8);
+  pros::delay(525);
+  ClawGrab();
+  pros::delay(100);
+
+  //Pull back and score on alliance goal
+  chassis.pid_odom_set({{72_in, 17.5_in}, rev, 110}, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_odom_set({{89_in, 22.5_in, 86_deg}, fwd, 110}, true);
+  pros::delay(1100);
+  CascadeMoveRelative(300, 127);
+  pros::delay(350); 
+  ClawRelease();
+  pros::delay(150); 
+  // chassis.pid_wait_quick();
+  chassis.odom_xyt_set(90_in, 24_in, 90_deg);
+
+  //Move away from alliance goal and line up for 2nd wall cup
+  chassis.pid_odom_set({{75_in, 20.25_in}, rev, 110}, true);
+  chassis.pid_wait_quick_chain();
+  CascadeMoveRelative(200, 127);
+  chassis.pid_turn_set(-110_deg, 110);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{63.5_in, 15.75_in}, fwd, 110}, true);
+  chassis.pid_wait();
+
+  //Swing into 2nd wall cup and clamp it
+  chassis.pid_swing_set(ez::RIGHT_SWING, 168_deg, 105, 8);
+  pros::delay(550);
+  ClawGrab();
+  pros::delay(100);
+  CascadeMoveRelative(-700, 127);
+
+  //Pull back and score on neutral goal
+  chassis.pid_odom_set({{75_in, 22_in}, rev, 127}, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_odom_set({{47_in, 23.0_in, -86_deg}, fwd, 80}, true);
+  pros::delay(1200);
+  CascadeMoveRelative(250, 127); 
+  chassis.pid_wait_quick_chain();
+}
+
+void nonloader_2_odom(){
+  //Set starting angle + close claw
+  chassis.drive_angle_set(180_deg);
+  chassis.odom_xyt_set(72_in, 8_in, 180_deg);
+  ClawGrab();
+
+  //Turn Toggle to Red
+  TurnToRed();
+
+  //Move away from toggle
+  chassis.pid_odom_set({{72_in, 27_in}, rev, 127}, true);
+  CascadeMoveRelative(-100,127);
+  chassis.pid_wait();
+
+  //Turn towards goal and score preload
+  chassis.pid_odom_set({{54_in, 23.5_in, 270_deg}, fwd, 110}, true);
+  chassis.pid_wait_quick();
+  CascadeMoveRelative(90,127);
+  chassis.pid_drive_set(-1_in, 100);
+  chassis.pid_wait();
+  pros::delay(100);
+  ClawRelease();
+  pros::delay(150);
+  chassis.odom_xyt_set(54_in, 24_in, 270_deg);
+
+  //Move away to 1st wall cup and clamp it
+  chassis.pid_odom_set({{73_in, 18.0_in}, rev, 110}, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_odom_set({{64_in, 16.0_in}, fwd, 110}, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_swing_set(ez::RIGHT_SWING, 192_deg, 105, 8);
+  pros::delay(600);
+  ClawGrab();
+  pros::delay(150);
+  CascadeMoveRelative(-500, 127);
+
+  //Pull back and score 1st cup on alliance goal
+  chassis.pid_odom_set({{72_in, 16_in}, rev, 110}, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_odom_set({{56.5_in, 19.0_in, -86_deg}, fwd, 110}, true);
+  pros::delay(1100);
+  CascadeMoveRelative(300, 127);
+  pros::delay(350); 
+  ClawRelease();
+  pros::delay(150); 
+  // chassis.pid_wait_quick();
+  chassis.odom_xyt_set(54_in, 24_in, -90_deg);
+
+  //Move away from alliance goal and line up for 2nd wall cup
+  chassis.pid_odom_set({{71_in, 20.5_in}, rev, 110}, true);
+  chassis.pid_wait_quick_chain();
+  CascadeMoveRelative(200, 127);
+  chassis.pid_turn_set(110_deg, 110);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{83_in, 17.5_in}, fwd, 110}, true);
+  chassis.pid_wait();
+
+  //Swing into 2nd wall cup and clamp it
+  chassis.pid_swing_set(ez::LEFT_SWING, 168_deg, 105, 8);
+  pros::delay(550);
+  ClawGrab();
+  pros::delay(100);
+  CascadeMoveRelative(-700, 127);
+
+  //Pull back and score on neutral goal
+  chassis.pid_odom_set({{69_in, 25_in}, rev, 127}, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_odom_set({{93_in, 26.0_in, -86_deg}, fwd, 80}, true);
+  pros::delay(1200);
+  CascadeMoveRelative(250, 127); 
+  chassis.pid_wait_quick_chain();
+
+}
+
+/*
 void skills_1_odom(){
   //Set starting angle + close claw
   chassis.drive_angle_set(180_deg);
@@ -1162,7 +1309,7 @@ void driver_skills_start() {
 
 }
 
-
+*/
 
 
 ///

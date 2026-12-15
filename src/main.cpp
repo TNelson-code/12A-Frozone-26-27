@@ -7,15 +7,15 @@
 
 // Chassis constructor
 ez::Drive chassis(
-    {-16, -18, -2},     // Left Chassis Ports (negative port will reverse it!)
-    {17, 14, 13},  // Right Chassis Ports (negative port will reverse it!)
+    {-19, -12, -20},     // Left Chassis Ports (negative port will reverse it!)
+    {9, 2, 11},  // Right Chassis Ports (negative port will reverse it!)
 
     1,      // IMU Port
     3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
     450);   // Wheel RPM = cartridge * (motor gear / wheel gear)
 
 // ez::tracking_wheel horiz_tracker(8, 2.00, 4.0);  // This tracking wheel is perpendicular to the drive wheels
-ez::tracking_wheel vert_tracker(6, 2.00, 1.0);   // This tracking wheel is parallel to the drive wheels
+ez::tracking_wheel vert_tracker(18, 2.00, 1.0);   // This tracking wheel is parallel to the drive wheels
 
 
 // Runs initialization code. This occurs as soon as the program is started.
@@ -24,10 +24,9 @@ void initialize() {
 
   pros::delay(500);  // Stop the user from doing anything while legacy ports configure
 
-  // Configure motors
-  clawArm.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+  // Configure motors + sensors
   CascadeInit();
-  ClawInit();
+  left_color.set_led_pwm(100);
 
   // chassis.odom_tracker_back_set(&horiz_tracker);
   chassis.odom_tracker_right_set(&vert_tracker);
@@ -46,19 +45,6 @@ void initialize() {
 
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
-      {"Loader 1 Odom\n\nLoader auto w/ 2 diagonal cups", loader_1_odom},
-      {"Loader 2 Odom\n\nLoader auto against wall", loader_2_odom},
-      {"Nonloader 1 Odom\n\nNonloader auto w/ 2 diagonal cups", nonloader_1_odom},
-      {"Nonloader 2 Odom\n\nNonloader auto against wall", nonloader_2_odom},
-      {"Skills 1 Odom\n\nSkills auto 1 with odom", skills_1_odom},
-
-      {"Nonloader 2\n\nNonloader auto 2", nonloader_2},
-      {"Loader 1\n\nLoader auto 1", loader_1},
-      {"Nonloader 1\n\nNonloader auto 1", nonloader_1},
-      {"Loader 2\n\nLoader auto 2", loader_2},
-      {"Skills Auto V2\n\nSkills auto w/ 3 pins", skills_auto_V2}, 
-      {"Skills Auto V1\n\nSkills auto w/ 2 pins", skills_auto_V1},
-
       
       {"Drive\n\nDrive forward and come back", drive_example},
       {"Turn\n\nTurn 3 times.", turn_example},
@@ -248,7 +234,7 @@ void DebugPrint();
 void opcontrol() {
   // This is preference to what you like to drive on
   chassis.drive_brake_set(MOTOR_BRAKE_COAST);
-  ClawContract(false); // Set to true for skills
+
 
   while (true) {
     // Gives you some extras to make EZ-Template ezier
@@ -259,45 +245,10 @@ void opcontrol() {
     // chassis.opcontrol_arcade_flipped(ez::SPLIT);    // Flipped split arcade
 
     CascadeControl();                                // Cascade control
-    ClawArmControl();                                // Claw arm control 
-    IntakeControl();                                 // Intake control
+    TogglerControl();                                // Toggler control
     ClawControl();                                   // Claw control
-    ClawTiltControl();                               // Claw tilt control
     TogglerPushControl();                            // Toggler push control
-
     DebugPrint();                                    // Loop timing and motor health to the terminal
-
-
-    // if (master.get_digital(DIGITAL_X)) {
-    //   // Center of field is 0, 0. 0 degrees faces other side of field.
-    //   // ═════ Calibration ══════════════════════════════════════════
-    //   chassis.pid_odom_behavior_set(ez::shortest);
-    //   chassis.odom_xyt_set(0_in, -66_in, -90_deg);
-    //   ClawContract(true);
-
-    //   // Flip toggle to red
-    //   chassis.pid_drive_set(-6_in, 110);
-    //   chassis.pid_wait_quick();
-    //   chassis.pid_drive_set(10_in, 127);
-    //   pros::delay(400);
-    //   chassis.pid_drive_set(-6_in, 110);
-    //   chassis.pid_wait_quick();
-    //   chassis.pid_drive_set(10_in, 127);
-    //   pros::delay(400);
-    //   chassis.pid_drive_set(-14.9_in, 50);
-    //   CascadeMoveRelative(-100,127);
-    //   ClawArmMoveTo(CLAW_ARM_LOW);
-    //   pros::delay(1500);
-
-    //   // Score preload
-    //   chassis.pid_turn_set(180_deg, 100);
-    //   chassis.pid_wait_quick();
-    //   chassis.pid_drive_set(11_in, 110-50);
-    //   CascadeMoveRelative(100,127);
-    //   chassis.pid_wait_quick();
-    //   chassis.pid_drive_set(2.25_in, 110-80);
-    //   chassis.pid_wait();
-    // }
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }
@@ -320,8 +271,6 @@ void DebugPrint() {
   if (now - lastPrint < 200) return;
   lastPrint = now;
 
-  printf("loop %lums | arm pos %.1f %dmA | L", (unsigned long)worstLoop,
-         clawArm.get_position(), clawArm.get_current_draw());
   for (auto &m : chassis.left_motors) printf(" %.0fC/%dmA", m.get_temperature(), m.get_current_draw());
   printf(" | R");
   for (auto &m : chassis.right_motors) printf(" %.0fC/%dmA", m.get_temperature(), m.get_current_draw());
@@ -336,8 +285,6 @@ void DebugPrint() {
   // Joysticks: if these move when you push the sticks, the controller is talking to the brain
   printf(" | sticks LY%d RY%d | partner link %d", master.get_analog(ANALOG_LEFT_Y), master.get_analog(ANALOG_RIGHT_Y),
          pros::Controller(pros::E_CONTROLLER_PARTNER).is_connected());
-  printf(" | arm %.0fC pos %.1f (target %.1f)", clawArm.get_temperature(), ClawArmPosition(),
-         clawArm.get_target_position());
   printf(" | cascade revs %.2f %dmA/%dmA", CascadeRevs(), cascadeLeft.get_current_draw(), cascadeRight.get_current_draw());
   printf("\n");
   worstLoop = 0;
