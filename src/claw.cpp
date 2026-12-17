@@ -10,7 +10,7 @@ void ClawControl() {
     claw.move(127);
   }
   else if (master.get_digital(DIGITAL_L2)) {
-    claw.move(-75);
+    claw.move(-90);
   }
   else {
     claw.move(0);

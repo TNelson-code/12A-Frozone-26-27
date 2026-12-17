@@ -27,6 +27,7 @@ void initialize() {
   // Configure motors + sensors
   CascadeInit();
   left_color.set_led_pwm(100);
+  claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
   // chassis.odom_tracker_back_set(&horiz_tracker);
   chassis.odom_tracker_right_set(&vert_tracker);
