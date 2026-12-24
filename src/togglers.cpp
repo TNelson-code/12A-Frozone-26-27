@@ -50,7 +50,7 @@ void TurnToRed() {
     // Rotate until red is detected
     if (!red_detected()) {
         togglers.move(100); // Rotate togglers
-        pros::delay(3);   // Small delay
+        pros::delay(10);   // Small delay
     }
     else {
         togglers.move(0); // Stop the motor once red is detected
@@ -61,7 +61,7 @@ void TurnToBlue() {
     // Rotate until blue is detected
     if (!blue_detected()) {
         togglers.move(100); // Rotate togglers
-        pros::delay(3);   // Small delay
+        pros::delay(10);   // Small delay
     }
     else {
         togglers.move(0); // Stop the motor once blue is detected

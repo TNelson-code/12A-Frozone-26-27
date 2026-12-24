@@ -10,12 +10,12 @@ ez::Drive chassis(
     {-19, -12, -20},     // Left Chassis Ports (negative port will reverse it!)
     {9, 2, 11},  // Right Chassis Ports (negative port will reverse it!)
 
-    1,      // IMU Port
+    7,      // IMU Port
     3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
     450);   // Wheel RPM = cartridge * (motor gear / wheel gear)
 
 // ez::tracking_wheel horiz_tracker(8, 2.00, 4.0);  // This tracking wheel is perpendicular to the drive wheels
-ez::tracking_wheel vert_tracker(18, 2.00, 1.0);   // This tracking wheel is parallel to the drive wheels
+ez::tracking_wheel vert_tracker(-18, 2.00, 1.0);   // This tracking wheel is parallel to the drive wheels
 
 
 // Runs initialization code. This occurs as soon as the program is started.
@@ -30,7 +30,7 @@ void initialize() {
   claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
   // chassis.odom_tracker_back_set(&horiz_tracker);
-  chassis.odom_tracker_right_set(&vert_tracker);
+  chassis.odom_tracker_left_set(&vert_tracker);
 
   // Configure your chassis controls
   chassis.opcontrol_curve_buttons_toggle(false);  // Off: curve buttons are LEFT/RIGHT/Y/A, which the arm and intake use. Enables modifying the controller curve with buttons on the joysticks
@@ -47,7 +47,8 @@ void initialize() {
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
       
-      {"Drive\n\nDrive forward and come back", drive_example},
+      {"Wall Pin Autonomous\n\nloader_2_odom", loader_2_odom},
+      {"Odom Test\n\nDrive forward 8 inches", odom_test},
       {"Turn\n\nTurn 3 times.", turn_example},
       {"Drive and Turn\n\nDrive forward, turn, come back", drive_and_turn},
       {"Drive and Turn\n\nSlow down during drive", wait_until_change_speed},
@@ -249,6 +250,7 @@ void opcontrol() {
     TogglerControl();                                // Toggler control
     ClawControl();                                   // Claw control
     TogglerPushControl();                            // Toggler push control
+    ToucherControl();                                // Toucher control
     DebugPrint();                                    // Loop timing and motor health to the terminal
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME

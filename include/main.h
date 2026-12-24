@@ -50,6 +50,7 @@
 #include "togglers.hpp"
 #include "cascade.hpp"
 #include "claw.hpp"
+#include "toucher.hpp"
 
 /**
  * If you find doing pros::Motor() to be tedious and you'd prefer just to do
