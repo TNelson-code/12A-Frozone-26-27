@@ -23,6 +23,6 @@ void ClawGrab() {
 }
 void ClawRelease() {
   claw.move(-120);
-  pros::delay(200);
+  pros::delay(400);
   claw.move(0);
 }

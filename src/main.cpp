@@ -47,6 +47,7 @@ void initialize() {
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
       
+      {"Skills\n\nskills_1_odom", skills_1_odom},
       {"Wall Pin Autonomous\n\nloader_2_odom", loader_2_odom},
       {"Odom Test\n\nDrive forward 8 inches", odom_test},
       {"Turn\n\nTurn 3 times.", turn_example},
