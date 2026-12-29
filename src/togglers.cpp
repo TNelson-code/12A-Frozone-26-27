@@ -7,10 +7,10 @@ void TogglersMove(int speed) {
 
 void TogglerControl() {
   if (master.get_digital(DIGITAL_Y)) {
-    togglers.move(127);
+    togglers.move(60);
   }
   else if (master.get_digital(DIGITAL_A)) {
-    togglers.move(-127);
+    togglers.move(-60);
   }
   else if (master.get_digital(DIGITAL_UP)) {
     TurnToRed();
@@ -49,8 +49,8 @@ bool blue_detected() {
 void TurnToRed() {
     // Rotate until red is detected
     if (!red_detected()) {
-        togglers.move(100); // Rotate togglers
-        pros::delay(10);   // Small delay
+        togglers.move(60); // Rotate togglers
+        pros::delay(1);   // Small delay
     }
     else {
         togglers.move(0); // Stop the motor once red is detected
@@ -60,8 +60,8 @@ void TurnToRed() {
 void TurnToBlue() {
     // Rotate until blue is detected
     if (!blue_detected()) {
-        togglers.move(100); // Rotate togglers
-        pros::delay(10);   // Small delay
+        togglers.move(60); // Rotate togglers
+        pros::delay(1);   // Small delay
     }
     else {
         togglers.move(0); // Stop the motor once blue is detected
